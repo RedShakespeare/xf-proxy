@@ -1,8 +1,8 @@
 # xf-proxy
 
-Local HTTP proxy that rewrites Claude Code-compatible JSON request bodies before forwarding them upstream.
+Local HTTP proxy that rewrites Claude Code-compatible and Codex-compatible JSON request bodies before forwarding them upstream.
 
-For requests whose `model` or `Model` is `astron-code-latest` or `xopglm52`, the proxy applies these body changes:
+For Claude Code requests whose `model` or `Model` is `astron-code-latest` or `xopglm52`, the proxy applies these body changes:
 
 ```json
 {
@@ -14,23 +14,91 @@ For requests whose `model` or `Model` is `astron-code-latest` or `xopglm52`, the
 
 Existing `options` fields are preserved.
 
+For Codex requests routed through `/codex`, the proxy forwards to the Xunfei provider URL from `~/.codex/config.toml`:
+
+```text
+https://maas-coding-api.cn-huabei-1.xf-yun.com/v1
+```
+
+Codex rewrites apply to `astron-code-latest`, `xopglm52`, and the current local Codex model `gpt-5.5`. The proxy applies the same thinking fields and also sets the Responses API native field:
+
+```json
+{
+  "reasoning": { "effort": "max" }
+}
+```
+
 ## Run
 
 ```sh
 npm start
 ```
 
-By default the proxy listens at `http://127.0.0.1:8787` and forwards to `https://maas-coding-api.cn-huabei-1.xf-yun.com/anthropic`.
+By default the proxy listens at `http://127.0.0.1:8787`.
+
+Claude Code requests forward to:
+
+```text
+https://maas-coding-api.cn-huabei-1.xf-yun.com/anthropic
+```
+
+Codex requests under `/codex` forward to:
+
+```text
+https://maas-coding-api.cn-huabei-1.xf-yun.com/v1
+```
 
 Useful environment variables:
 
 ```sh
 PORT=8787
 HOST=127.0.0.1
-UPSTREAM_BASE_URL=https://maas-coding-api.cn-huabei-1.xf-yun.com/anthropic
+ANTHROPIC_UPSTREAM_BASE_URL=https://maas-coding-api.cn-huabei-1.xf-yun.com/anthropic
+CODEX_UPSTREAM_BASE_URL=https://maas-coding-api.cn-huabei-1.xf-yun.com/v1
+CODEX_ROUTE_PREFIX=/codex
 TARGET_MODELS=astron-code-latest,xopglm52
+CODEX_TARGET_MODELS=astron-code-latest,xopglm52,gpt-5.5
 THINKING_BUDGET_TOKENS=32000
+REASONING_EFFORT=max
 LOG_REWRITES=1
+```
+
+## Install As A Background Service
+
+Run the interactive installer:
+
+```sh
+bash scripts/install-service.sh
+```
+
+Or through npm:
+
+```sh
+npm run install-service
+```
+
+The installer:
+
+- Prompts for host, port, upstream URLs, rewrite models, thinking budget, and reasoning effort.
+- Writes runtime settings to `~/.config/xf-proxy/xf-proxy.env`.
+- Generates `~/.config/systemd/user/xf-proxy.service` with the correct paths for the current checkout.
+- Runs `systemctl --user daemon-reload` and starts/enables the service.
+- Optionally updates `~/.claude/settings.json` and the Codex `xunfei` provider in `~/.codex/config.toml`.
+
+Useful installer options:
+
+```sh
+bash scripts/install-service.sh --dry-run
+bash scripts/install-service.sh --yes
+bash scripts/install-service.sh --no-start
+```
+
+Manage the installed service:
+
+```sh
+systemctl --user status xf-proxy.service
+systemctl --user restart xf-proxy.service
+journalctl --user -u xf-proxy.service -f
 ```
 
 ## Claude Code
@@ -42,6 +110,20 @@ export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
 ```
 
 Keep your usual Anthropic/API-provider auth environment variables unchanged. The proxy forwards authorization and provider headers as-is.
+
+## Codex
+
+Point a Codex provider at the local proxy route:
+
+```toml
+[model_providers.xunfei]
+base_url = "http://127.0.0.1:8787/codex/v1"
+wire_api = "responses"
+env_key = "XF_API_KEY"
+requires_openai_auth = false
+```
+
+The proxy will forward Codex `POST /codex/v1/responses` requests to the Xunfei upstream `POST /v1/responses`.
 
 ## Health Check
 

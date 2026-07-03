@@ -1,19 +1,18 @@
+# Example generated unit for this checkout.
+# Prefer `bash scripts/install-service.sh`; it writes the correct paths for
+# the current Linux user and stores runtime settings in an EnvironmentFile.
 [Unit]
-Description=xf-proxy Claude Code request rewrite proxy
+Description=xf-proxy request rewrite proxy
 After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=simple
 WorkingDirectory=/home/sil/xf-proxy
 ExecStart=/usr/bin/node /home/sil/xf-proxy/src/server.js
+EnvironmentFile=/home/sil/.config/xf-proxy/xf-proxy.env
 Restart=always
 RestartSec=2
-Environment=HOST=127.0.0.1
-Environment=PORT=8787
-Environment=UPSTREAM_BASE_URL=https://maas-coding-api.cn-huabei-1.xf-yun.com/anthropic
-Environment=TARGET_MODELS=astron-code-latest,xopglm52
-Environment=THINKING_BUDGET_TOKENS=32000
-Environment=LOG_REWRITES=1
 
 [Install]
 WantedBy=default.target

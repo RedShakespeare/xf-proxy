@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Local request-rewrite proxy for Claude Code-compatible APIs.",
   "scripts": {
+    "install-service": "bash scripts/install-service.sh",
     "start": "node src/server.js",
     "test": "node --test"
   },
