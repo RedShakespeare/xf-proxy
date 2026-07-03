@@ -63,6 +63,22 @@ REASONING_EFFORT=max
 LOG_REWRITES=1
 ```
 
+## Desktop App
+
+Run the GUI locally:
+
+```sh
+npm run app
+```
+
+Package a portable Windows x64 app:
+
+```sh
+npm run package:win
+```
+
+The packaged app is written under `dist/`. It starts and stops the proxy internally, keeps its own settings file, and provides buttons for updating Claude and Codex client config files.
+
 ## Install As A Background Service
 
 Run the interactive installer:

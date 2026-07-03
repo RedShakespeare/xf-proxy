@@ -249,6 +249,18 @@ Run in the foreground:
 npm start
 ```
 
+Run the desktop app:
+
+```sh
+npm run app
+```
+
+Package the Windows desktop app:
+
+```sh
+npm run package:win
+```
+
 Run tests:
 
 ```sh

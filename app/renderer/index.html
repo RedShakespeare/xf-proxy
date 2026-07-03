@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>xf-proxy</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="titlebar">
+        <div class="traffic" aria-label="Window controls">
+          <button class="traffic-dot close" id="window-close" aria-label="Close"></button>
+          <button class="traffic-dot minimize" id="window-minimize" aria-label="Minimize"></button>
+          <button class="traffic-dot maximize" id="window-maximize" aria-label="Maximize"></button>
+        </div>
+        <div class="titlebar-name">xf-proxy</div>
+        <div class="titlebar-status" id="title-status">stopped</div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Local rewrite proxy</p>
+          <h1>Claude Code and Codex gateway</h1>
+        </div>
+        <div class="hero-actions">
+          <button class="primary" id="start-button">Start</button>
+          <button id="stop-button">Stop</button>
+          <button id="restart-button">Restart</button>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="panel status-panel">
+          <div class="panel-heading">
+            <h2>Status</h2>
+            <span class="pill" id="status-pill">stopped</span>
+          </div>
+          <div class="metric">
+            <span>Claude URL</span>
+            <button class="copyable" id="claude-url">http://127.0.0.1:8787</button>
+          </div>
+          <div class="metric">
+            <span>Codex URL</span>
+            <button class="copyable" id="codex-url">http://127.0.0.1:8787/codex/v1</button>
+          </div>
+          <div class="metric">
+            <span>Health</span>
+            <button class="copyable" id="health-url">http://127.0.0.1:8787/__health</button>
+          </div>
+          <p class="error-line" id="error-line"></p>
+        </article>
+
+        <article class="panel settings-panel">
+          <div class="panel-heading">
+            <h2>Settings</h2>
+            <button id="save-settings">Save and restart</button>
+          </div>
+          <form class="settings-grid" id="settings-form">
+            <label>
+              <span>Host</span>
+              <input name="host" autocomplete="off" />
+            </label>
+            <label>
+              <span>Port</span>
+              <input name="port" type="number" min="1" max="65535" />
+            </label>
+            <label class="wide">
+              <span>Claude upstream</span>
+              <input name="anthropicUpstreamBaseUrl" autocomplete="off" />
+            </label>
+            <label class="wide">
+              <span>Codex upstream</span>
+              <input name="codexUpstreamBaseUrl" autocomplete="off" />
+            </label>
+            <label>
+              <span>Codex prefix</span>
+              <input name="codexRoutePrefix" autocomplete="off" />
+            </label>
+            <label>
+              <span>Budget tokens</span>
+              <input name="thinkingBudgetTokens" type="number" min="1" />
+            </label>
+            <label class="wide">
+              <span>Claude models</span>
+              <input name="targetModels" autocomplete="off" />
+            </label>
+            <label class="wide">
+              <span>Codex models</span>
+              <input name="codexTargetModels" autocomplete="off" />
+            </label>
+            <label>
+              <span>Reasoning effort</span>
+              <input name="reasoningEffort" autocomplete="off" />
+            </label>
+            <label class="check-row">
+              <input name="logRewrites" type="checkbox" />
+              <span>Log rewrites</span>
+            </label>
+            <label class="check-row wide">
+              <input id="launch-at-login" type="checkbox" />
+              <span>Launch at login</span>
+            </label>
+          </form>
+        </article>
+
+        <article class="panel client-panel">
+          <div class="panel-heading">
+            <h2>Client setup</h2>
+            <button id="open-config-folder">Open app config</button>
+          </div>
+          <div class="client-actions">
+            <button id="update-claude">Update Claude</button>
+            <button id="update-codex">Update Codex</button>
+          </div>
+          <div class="path-list">
+            <p><span>Claude</span><code id="claude-path"></code></p>
+            <p><span>Codex</span><code id="codex-path"></code></p>
+          </div>
+          <p class="result-line" id="client-result"></p>
+        </article>
+
+        <article class="panel log-panel">
+          <div class="panel-heading">
+            <h2>Logs</h2>
+            <button id="clear-logs">Clear</button>
+          </div>
+          <div class="logs" id="logs"></div>
+        </article>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
