@@ -1,8 +1,15 @@
-const DEFAULT_TARGET_MODELS = new Set(["astron-code-latest", "xopglm52"]);
+const DEFAULT_CLAUDE_TARGET_MODEL_NAMES = ["astron-code-latest", "xopglm52"];
+export const DEFAULT_CODEX_TARGET_MODEL_NAMES = [
+  ...DEFAULT_CLAUDE_TARGET_MODEL_NAMES,
+  "gpt-5.5",
+];
 
-export function parseTargetModels(value) {
+export function parseTargetModels(
+  value,
+  fallbackModels = DEFAULT_CLAUDE_TARGET_MODEL_NAMES,
+) {
   if (!value) {
-    return DEFAULT_TARGET_MODELS;
+    return new Set(fallbackModels);
   }
 
   const models = value
@@ -10,12 +17,38 @@ export function parseTargetModels(value) {
     .map((model) => model.trim())
     .filter(Boolean);
 
-  return new Set(models.length > 0 ? models : DEFAULT_TARGET_MODELS);
+  return new Set(models.length > 0 ? models : fallbackModels);
 }
 
 export function rewriteClaudeCodeBody(body, options = {}) {
-  const targetModels = options.targetModels ?? DEFAULT_TARGET_MODELS;
+  return rewriteThinkingBody(body, options);
+}
+
+export function rewriteCodexBody(body, options = {}) {
+  const result = rewriteThinkingBody(body, {
+    ...options,
+    targetModels:
+      options.targetModels ?? new Set(DEFAULT_CODEX_TARGET_MODEL_NAMES),
+  });
+
+  if (!result.changed) {
+    return result;
+  }
+
+  const reasoningEffort = options.reasoningEffort ?? "max";
+  if (!isPlainObject(result.body.reasoning)) {
+    result.body.reasoning = {};
+  }
+  result.body.reasoning.effort = reasoningEffort;
+
+  return result;
+}
+
+function rewriteThinkingBody(body, options = {}) {
+  const targetModels = options.targetModels ??
+    new Set(DEFAULT_CLAUDE_TARGET_MODEL_NAMES);
   const budgetTokens = options.budgetTokens ?? 32000;
+  const reasoningEffort = options.reasoningEffort ?? "max";
 
   if (!isPlainObject(body)) {
     return { body, changed: false };
@@ -36,7 +69,7 @@ export function rewriteClaudeCodeBody(body, options = {}) {
     rewritten.options = {};
   }
   rewritten.options.enable_thinking = true;
-  rewritten.reasoning_effort = "max";
+  rewritten.reasoning_effort = reasoningEffort;
 
   return { body: rewritten, changed: true };
 }

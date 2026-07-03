@@ -34,3 +34,32 @@ test("works with origin-only upstream urls", () => {
 
   assert.equal(url.href, "https://api.anthropic.com/v1/messages");
 });
+
+test("strips route prefixes and avoids duplicate upstream base paths", () => {
+  const url = buildUpstreamUrl(
+    "/codex/v1/responses?stream=true",
+    "https://maas-coding-api.cn-huabei-1.xf-yun.com/v1",
+    {
+      stripPrefix: "/codex",
+      dedupeBasePath: true,
+    },
+  );
+
+  assert.equal(
+    url.href,
+    "https://maas-coding-api.cn-huabei-1.xf-yun.com/v1/responses?stream=true",
+  );
+});
+
+test("deduplicates upstream base paths without a route prefix", () => {
+  const url = buildUpstreamUrl(
+    "/v1/responses",
+    "https://maas-coding-api.cn-huabei-1.xf-yun.com/v1",
+    { dedupeBasePath: true },
+  );
+
+  assert.equal(
+    url.href,
+    "https://maas-coding-api.cn-huabei-1.xf-yun.com/v1/responses",
+  );
+});
