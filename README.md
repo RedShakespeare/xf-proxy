@@ -158,3 +158,7 @@ curl http://127.0.0.1:8787/__health
 ```sh
 npm test
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE) for the full text.
