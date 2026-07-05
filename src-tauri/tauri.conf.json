@@ -1,0 +1,33 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "xf-proxy",
+  "version": "0.1.0",
+  "identifier": "local.xf.proxy",
+  "build": {
+    "frontendDist": "../app/renderer"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "title": "xf-proxy",
+        "width": 1080,
+        "height": 720,
+        "minWidth": 920,
+        "minHeight": 620,
+        "decorations": false,
+        "transparent": true,
+        "backgroundColor": "#00000000",
+        "resizable": true
+      }
+    ]
+  },
+  "bundle": {
+    "active": false,
+    "targets": "all",
+    "icon": []
+  }
+}

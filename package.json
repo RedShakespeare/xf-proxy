@@ -3,12 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "app/main.js",
   "description": "Local request-rewrite proxy for Claude Code-compatible APIs.",
   "scripts": {
-    "app": "electron .",
+    "app": "tauri dev",
     "install-service": "bash scripts/install-service.sh",
-    "package:win": "electron-packager . xf-proxy --platform=win32 --arch=x64 --out=dist --overwrite --prune=true --ignore=\"^/dist($|/)\" --ignore=\"^/node_modules($|/)\" --ignore=\"^/\\.git($|/)\" --ignore=\"^/\\.agents($|/)\" --ignore=\"^/\\.codex($|/)\" --ignore=\"^/test($|/)\" --ignore=\"^/scripts($|/)\" --ignore=\"^/systemd($|/)\" --ignore=\"^/\\.gitignore$\" --ignore=\"^/package-lock\\.json$\" --ignore=\"^/README\\.md$\" --ignore=\"^/XF_PROXY_SERVICE\\.md$\" --ignore=\"^/AGENTS\\.md$\"",
+    "package:win": "node scripts/package-windows.js",
     "start": "node src/server.js",
     "test": "node --test test"
   },
@@ -16,7 +15,6 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "@electron/packager": "^18.4.4",
-    "electron": "^41.7.1"
+    "@tauri-apps/cli": "^2.11.4"
   }
 }

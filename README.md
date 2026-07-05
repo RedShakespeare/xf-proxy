@@ -77,7 +77,13 @@ Package a portable Windows x64 app:
 npm run package:win
 ```
 
-The packaged app is written under `dist/`. It starts and stops the proxy internally, keeps its own settings file, and provides buttons for updating Claude and Codex client config files.
+The portable app files are copied under `dist/`, with the executable at `dist/xf-proxy.exe`. It uses the Windows WebView2 runtime through Tauri, so the app stays small instead of bundling a full browser engine. It starts and stops the proxy internally, keeps its own settings file, and provides buttons for updating Claude and Codex client config files.
+
+Packaging from Linux requires Rust, the `x86_64-pc-windows-gnu` Rust target, and the MinGW cross compiler:
+
+```sh
+rustup target add x86_64-pc-windows-gnu
+```
 
 ## Install As A Background Service
 

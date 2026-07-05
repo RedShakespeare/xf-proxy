@@ -1,4 +1,40 @@
-const api = window.xfProxy;
+const { invoke } = window.__TAURI__.core;
+const { listen } = window.__TAURI__.event;
+const api = {
+  window: {
+    minimize: () => invoke("minimize_window"),
+    maximize: () => invoke("maximize_window"),
+    close: () => invoke("close_window"),
+  },
+  proxy: {
+    getState: () => invoke("get_state"),
+    getConfig: () => invoke("get_config"),
+    saveConfig: (config) => invoke("save_config", { config }),
+    start: () => invoke("start_proxy"),
+    stop: () => invoke("stop_proxy"),
+    restart: () => invoke("restart_proxy"),
+  },
+  logs: {
+    get: () => invoke("get_logs"),
+    clear: () => invoke("clear_logs"),
+  },
+  client: {
+    getPaths: () => invoke("get_client_paths"),
+    updateClaude: () => invoke("update_claude_config"),
+    updateCodex: () => invoke("update_codex_config"),
+  },
+  app: {
+    getLaunchAtLogin: () => invoke("get_launch_at_login"),
+    setLaunchAtLogin: (enabled) => invoke("set_launch_at_login", { enabled }),
+    openConfigFolder: () => invoke("open_config_folder"),
+  },
+  events: {
+    onStateChanged: async (callback) =>
+      listen("state-changed", (event) => callback(event.payload)),
+    onLogsChanged: async (callback) =>
+      listen("logs-changed", (event) => callback(event.payload)),
+  },
+};
 const form = document.querySelector("#settings-form");
 const statusPill = document.querySelector("#status-pill");
 const titleStatus = document.querySelector("#title-status");
@@ -14,8 +50,8 @@ bindSettingsControls();
 bindClientControls();
 await hydrate();
 
-api.events.onStateChanged((state) => renderState(state));
-api.events.onLogsChanged((logs) => renderLogs(logs));
+await api.events.onStateChanged((state) => renderState(state));
+await api.events.onLogsChanged((logs) => renderLogs(logs));
 
 async function hydrate() {
   const [state, logs, paths, launchAtLogin] = await Promise.all([
