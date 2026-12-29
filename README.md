@@ -161,4 +161,7 @@ npm test
 
 ## License
 
-MIT. See [LICENSE](LICENSE) for the full text.
+[MIT-NC](LICENSE) allows non-commercial use, modification, and redistribution.
+Commercial use requires prior written permission from the copyright holders.
+This includes commercial products, paid services, and internal business use
+by for-profit organizations.
